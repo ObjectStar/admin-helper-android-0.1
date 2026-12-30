@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f15">
+<title>Admin Helper — Verba Online</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f15;--panel:#151c26;--input:#1e2736;--accent:#00e5a3;--border:#2b3648;--text:#e6edf3;--muted:#8b949e;--danger:#ff626c}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit}button{border:1px solid var(--border);background:var(--input);color:var(--text);border-radius:12px;padding:12px 14px;min-height:46px;font-weight:650;touch-action:manipulation}
+button:active{transform:scale(.98)}button.primary{background:var(--accent);color:#06120e;border-color:transparent}button.danger{color:#fff;background:#67232c;border-color:#8c3540}
+button:disabled{opacity:.45}.app{width:min(100%,760px);margin:auto;padding:12px 14px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px 16px}
+.brand{font-weight:850;letter-spacing:.08em;color:var(--accent);font-size:17px}.status{font-size:12px;color:var(--muted);margin-top:2px}
+.top-actions{display:flex;gap:7px}.top-actions button{min-height:40px;padding:8px 11px}
+.hero{background:linear-gradient(135deg,var(--panel),var(--bg));border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:12px}
+.hero-line{display:flex;justify-content:space-between;align-items:center;gap:10px}.hero h1{font-size:19px;margin:0}.hero p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.pill{font-size:12px;color:var(--accent);border:1px solid var(--border);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.nav button{padding:10px 4px;min-height:58px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav button.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.nav .ico{font-size:18px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:13px;margin-top:10px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+input,textarea{width:100%;border:1px solid var(--border);border-radius:11px;background:var(--input);color:var(--text);padding:12px;outline:none;min-width:0}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent)}
+textarea{resize:vertical;min-height:105px;line-height:1.5}
+.search{margin:0 0 10px}
+.items{display:grid;gap:8px;max-height:42vh;overflow:auto;overscroll-behavior:contain}
+.item{border:1px solid var(--border);background:var(--input);border-radius:12px;padding:11px;text-align:left;width:100%;min-height:0}
+.item.selected{border-color:var(--accent)}.item strong{display:block;font-size:14px}.item small{display:block;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form{display:grid;gap:9px;margin-top:12px}.form label{font-size:12px;color:var(--muted);display:grid;gap:5px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.actions button{width:100%}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}
+.doc-layout{display:grid;gap:10px}.doc-sections{display:grid;gap:7px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e6edf3;color:#10151c;padding:10px 15px;border-radius:12px;font-weight:700;transition:.2s;z-index:10;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}.paused .content-area{opacity:.55;pointer-events:none}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px 0 4px}
+.compact .hero{padding:10px}.compact .panel{padding:10px}.compact .items{max-height:32vh}.compact .item{padding:8px}
+@media(min-width:600px){.app{padding-top:22px}.nav button{font-size:14px}.items{max-height:48vh}.doc-layout{grid-template-columns:minmax(170px,.8fr) minmax(0,1.4fr)}}
+@media(max-width:360px){.app{padding-left:9px;padding-right:9px}.nav{gap:4px}.nav button{font-size:10px}.hero h1{font-size:17px}.top-actions button{font-size:12px;padding:7px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+ <div><div class="brand">ADMIN HELPER</div><div class="status">VERBA ONLINE · MOBILE</div></div>
+ <div class="top-actions"><button id="themeBtn" aria-label="Змінити тему">◐ Тема</button><button id="compactBtn" aria-label="Компактний режим">↕</button><button id="exportBtn" aria-label="Експорт JSON">⇩ JSON</button><button id="importBtn" aria-label="Імпорт JSON">⇧</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+</header>
+<section class="hero">
+ <div class="hero-line"><h1>Панель адміністратора</h1><span class="pill" id="state">● АКТИВНО</span></div>
+ <p id="stateText">Швидкий доступ до робочих матеріалів</p>
+ <div style="margin-top:12px"><button class="primary" id="pauseBtn" style="width:100%">Пауза</button></div>
+</section>
+<nav class="nav" aria-label="Розділи">
+ <button data-tab="cheats" class="active"><span class="ico">▤</span>Шпаргалки</button>
+ <button data-tab="replies"><span class="ico">✉</span>Відповіді</button>
+ <button data-tab="manual"><span class="ico">▣</span>Мануал</button>
+ <button data-tab="docs"><span class="ico">☷</span>Документація</button>
+</nav>
+<main class="content-area" id="content"></main>
+<footer>Admin Helper · Дані зберігаються на цьому пристрої</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s);
+const themes=[
+ {name:"Emerald",bg:"#0b0f15",panel:"#151c26",input:"#1e2736",accent:"#00e5a3",border:"#2b3648"},
+ {name:"Cyber Blue",bg:"#08111e",panel:"#101e33",input:"#172b47",accent:"#38bdf8",border:"#243a59"},
+ {name:"Amber Pro",bg:"#140f0a",panel:"#221a12",input:"#302418",accent:"#ffb86c",border:"#453524"},
+ {name:"Crimson",bg:"#150a0f",panel:"#24111a",input:"#341825",accent:"#ff6b6b",border:"#4c2334"},
+ {name:"Violet Night",bg:"#100b1a",panel:"#1b142b",input:"#261d3d",accent:"#c084fc",border:"#3b2d5c"}
+];
+const defaults={
+ cheats:[{title:"Привітання",body:"Вітаю, шановний гравець! Зараз спробую вам допомогти."},{title:"Подяка",body:"Шановний гравець, дякую вам за звернення. Приємної гри на Verba 01."}],
+ replies:[
+ "Вітаю, шановний гравець! Зараз спробую вам допомогти.",
+ "Шановний гравець, дякую вам за звернення. Приємної гри на Verba 01.",
+ "Адміністрація не надає таких послуг. Скористайтеся ремонтним комплектом або викличте механіка.",
+ "На момент взяття репорту ваше звернення стало неактуальним. Якщо вам знадобиться інша допомога — звертайтеся знову."
+ ],
+ manual:[
+ {cat:"RP",sit:"Ремонт авто",rep:"Адміністрація не надає таких послуг. Скористайтеся ремонтним комплектом або викличте механіка."},
+ {cat:"Репорт",sit:"Неактуально",rep:"На момент взяття репорту ваше звернення стало неактуальним. Якщо вам знадобиться інша допомога — звертайтеся знову."}
+ ],
+ docs:[
+ {name:"Загальне",body:"Вітаю в Admin Helper.\nВикористовуйте розділ «Відповіді» для швидкого копіювання текстів."},
+ {name:"Регламент",body:"Завжди перевіряйте докази перед видачею покарання."}
+ ]
+};
+let data;
+try{data=JSON.parse(localStorage.getItem("adminHelperMobileData"))||structuredClone(defaults)}catch{data=structuredClone(defaults)}
+let tab="cheats",selected=-1,paused=false,compact=localStorage.getItem("adminHelperCompact")==="1",themeIndex=Number(localStorage.getItem("adminHelperTheme")||0),docIndex=0;
+const persist=()=>localStorage.setItem("adminHelperMobileData",JSON.stringify(data));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),1700)}
+function setTheme(){const t=themes[themeIndex];for(const [k,v] of Object.entries({bg:t.bg,panel:t.panel,input:t.input,accent:t.accent,border:t.border}))document.documentElement.style.setProperty("--"+k,v);document.querySelector('meta[name="theme-color"]').content=t.bg}
+function copy(s){if(!s)return toast("Немає тексту для копіювання");if(window.AdminHelperBridge?.copyText){window.AdminHelperBridge.copyText(String(s));toast("Скопійовано");return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast("Скопійовано")).catch(()=>fallback(s));else fallback(s)}
+function fallback(s){const x=document.createElement("textarea");x.value=s;document.body.append(x);x.select();try{document.execCommand("copy");toast("Скопійовано")}catch{toast("Не вдалося скопіювати")};x.remove()}
+function switchTab(t){tab=t;selected=-1;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));render()}
+function render(){const root=$("#content");root.innerHTML=tab==="docs"?docsView():listView();bindView()}
+function listView(){
+ const cfg={
+ cheats:{title:"Шпаргалки",hint:"Назва та готовий текст",arr:data.cheats,sub:x=>x.body},
+ replies:{title:"Відповіді",hint:"Торкніться відповіді, щоб скопіювати",arr:data.replies,sub:x=>x},
+ manual:{title:"Мануал",hint:"Розділ · ситуація · відповідь",arr:data.manual,sub:x=>x.cat+" · "+x.rep}
+ }[tab];
+ const q=($("#content").querySelector("#search")?.value||"").toLowerCase();
+ const items=cfg.arr.map((x,i)=>({x,i})).filter(({x})=>JSON.stringify(x).toLowerCase().includes(q));
+ return `<section class="panel"><div class="section-head"><h2>${cfg.title}</h2><span class="muted">${cfg.arr.length} записів</span></div><input class="search" id="search" placeholder="Пошук..." autocomplete="off"><div class="items">${items.length?items.map(({x,i})=>`<button class="item ${selected===i?"selected":""}" data-index="${i}"><strong>${esc(tab==="cheats"?x.title:tab==="manual"?x.sit:x.slice(0,80))}</strong><small>${esc(cfg.sub(x))}</small></button>`).join(""):`<div class="empty">Нічого не знайдено</div>`}</div></section>
+ <section class="panel"><div class="section-head"><h2>${selected<0?"Новий запис":"Редагування запису"}</h2><span class="muted">Редактор</span></div><div class="form">${tab==="cheats"?`<label>Назва<input id="f1" maxlength="120" placeholder="Назва шпаргалки" value="${esc(selected>=0?data.cheats[selected].title:"")}"></label><label>Текст<textarea id="f2" placeholder="Введіть текст...">${esc(selected>=0?data.cheats[selected].body:"")}</textarea></label>`:tab==="replies"?`<label>Текст відповіді<textarea id="f2" placeholder="Введіть відповідь...">${esc(selected>=0?data.replies[selected]:"")}</textarea></label>`:`<label>Розділ<input id="f1" placeholder="Наприклад, RP" value="${esc(selected>=0?data.manual[selected].cat:"")}"></label><label>Ситуація<input id="f2" placeholder="Назва ситуації" value="${esc(selected>=0?data.manual[selected].sit:"")}"></label><label>Відповідь<textarea id="f3" placeholder="Текст відповіді...">${esc(selected>=0?data.manual[selected].rep:"")}</textarea></label>`}
+ <div class="actions"><button class="primary" id="saveBtn">${selected<0?"＋ Додати":"Зберегти"}</button><button id="copyBtn">⧉ Копіювати</button>${selected>=0?`<button class="danger" id="deleteBtn">Видалити</button><button id="newBtn">Новий запис</button>`:""}</div></div></section>`;
+}
+function docsView(){const d=data.docs[docIndex]||{name:"",body:""};return `<section class="panel"><div class="section-head"><h2>Документація</h2><span class="muted">${data.docs.length} розділів</span></div><div class="doc-layout"><div><div class="doc-sections">${data.docs.map((x,i)=>`<button class="item ${i===docIndex?"selected":""}" data-doc="${i}"><strong>${esc(x.name)}</strong></button>`).join("")}</div><div class="form"><label>Новий розділ<input id="newDocName" placeholder="Назва розділу"></label><button id="addDoc" class="primary">＋ Додати розділ</button><button id="delDoc" class="danger" ${data.docs.length<=1?"disabled":""}>Видалити розділ</button></div></div><div class="form"><label>Назва<input id="docName" value="${esc(d.name)}"></label><label>Вміст<textarea id="docBody" style="min-height:240px">${esc(d.body)}</textarea></label><div class="actions"><button id="saveDoc" class="primary">Зберегти</button><button id="copyDoc">⧉ Копіювати</button></div></div></div></section>`}
+function bindView(){
+ const search=$("#search");if(search)search.addEventListener("input",()=>{const pos=search.selectionStart;const value=search.value;const panel=search.closest(".panel");const arr=tab==="cheats"?data.cheats:tab==="replies"?data.replies:data.manual;const filtered=arr.map((x,i)=>({x,i})).filter(({x})=>JSON.stringify(x).toLowerCase().includes(value.toLowerCase()));panel.querySelector(".items").innerHTML=filtered.length?filtered.map(({x,i})=>`<button class="item ${selected===i?"selected":""}" data-index="${i}"><strong>${esc(tab==="cheats"?x.title:tab==="manual"?x.sit:x.slice(0,80))}</strong><small>${esc(tab==="cheats"?x.body:tab==="manual"?x.cat+" · "+x.rep:x)}</small></button>`).join(""):`<div class="empty">Нічого не знайдено</div>`;panel.querySelectorAll("[data-index]").forEach(b=>b.onclick=()=>selectItem(+b.dataset.index))});
+ $("#content").querySelectorAll("[data-index]").forEach(b=>b.onclick=()=>selectItem(+b.dataset.index));
+ $("#content").querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{docIndex=+b.dataset.doc;render()});
+ const save=$("#saveBtn");if(save)save.onclick=saveItem;
+ const cp=$("#copyBtn");if(cp)cp.onclick=()=>copy(tab==="cheats"?$("#f2").value:tab==="replies"?$("#f2").value:$("#f3").value);
+ const del=$("#deleteBtn");if(del)del.onclick=()=>{if(!confirm("Видалити цей запис?"))return;const arr=data[tab];arr.splice(selected,1);selected=-1;persist();render();toast("Запис видалено")};
+ const nw=$("#newBtn");if(nw)nw.onclick=()=>{selected=-1;render()};
+ const add=$("#addDoc");if(add)add.onclick=()=>{const name=$("#newDocName").value.trim();if(!name)return toast("Вкажіть назву");data.docs.push({name,body:""});docIndex=data.docs.length-1;persist();render();toast("Розділ додано")};
+ const saveDoc=$("#saveDoc");if(saveDoc)saveDoc.onclick=()=>{data.docs[docIndex]={name:$("#docName").value.trim()||"Без назви",body:$("#docBody").value};persist();toast("Документацію збережено")};
+ const copyDoc=$("#copyDoc");if(copyDoc)copyDoc.onclick=()=>copy($("#docBody").value);
+ const delDoc=$("#delDoc");if(delDoc)delDoc.onclick=()=>{if(data.docs.length<=1||!confirm("Видалити розділ?"))return;data.docs.splice(docIndex,1);docIndex=0;persist();render();toast("Розділ видалено")};
+}
+function selectItem(i){selected=i;const arr=data[tab];if(tab==="replies")copy(arr[i]);render();if(tab==="replies")selected=i}
+function saveItem(){if(tab==="cheats"){const title=$("#f1").value.trim(),body=$("#f2").value.trim();if(!title||!body)return toast("Заповніть назву й текст");const x={title,body};selected<0?data.cheats.push(x):data.cheats[selected]=x}
+ else if(tab==="replies"){const body=$("#f2").value.trim();if(!body)return toast("Введіть текст");selected<0?data.replies.push(body):data.replies[selected]=body}
+ else{const cat=$("#f1").value.trim()||"Власні",sit=$("#f2").value.trim(),rep=$("#f3").value.trim();if(!sit||!rep)return toast("Заповніть ситуацію й відповідь");const x={cat,sit,rep};selected<0?data.manual.push(x):data.manual[selected]=x}
+ persist();selected=-1;render();toast("Збережено")}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+function applyPaused(value, notifyNative=true){paused=!!value;$("#app").classList.toggle("paused",paused);$("#pauseBtn").textContent=paused?"Відновити":"Пауза";$("#state").textContent=paused?"Ⅱ ПАУЗА":"● АКТИВНО";$("#state").style.color=paused?"var(--danger)":"var(--accent)";$("#stateText").textContent=paused?"Робочі розділи тимчасово заблоковані":"Швидкий доступ до робочих матеріалів";if(notifyNative&&window.AdminHelperBridge)window.AdminHelperBridge.onPauseChanged(paused)}
+$("#pauseBtn").onclick=()=>applyPaused(!paused);
+window.setPausedFromNative=(v)=>applyPaused(v,false);
+$("#exportBtn").onclick=()=>{const json=JSON.stringify({version:1,data},null,2);if(window.AdminHelperBridge){window.AdminHelperBridge.exportJson(json);toast("JSON експортовано")}else{const blob=new Blob([json],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="admin-helper-data.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("JSON експортовано")}};
+$("#importBtn").onclick=()=>{if(window.AdminHelperBridge)window.AdminHelperBridge.openImportPicker();else $("#importFile").click()};
+function importJsonText(raw){try{const parsed=JSON.parse(raw);const incoming=parsed.data||parsed;for(const key of ["cheats","replies","manual","docs"]){if(!Array.isArray(incoming[key]))throw new Error("bad")}data={cheats:incoming.cheats,replies:incoming.replies,manual:incoming.manual,docs:incoming.docs};persist();selected=-1;docIndex=0;render();toast("Імпорт завершено")}catch{toast("Некоректний JSON: потрібні масиви cheats, replies, manual, docs")}}
+window.importJsonFromNative=(raw)=>importJsonText(raw);
+$("#importFile").onchange=async(e)=>{const f=e.target.files?.[0];if(!f)return;importJsonText(await f.text());e.target.value=""};
+$("#themeBtn").onclick=()=>{themeIndex=(themeIndex+1)%themes.length;localStorage.setItem("adminHelperTheme",String(themeIndex));setTheme();toast("Тема: "+themes[themeIndex].name)};
+$("#compactBtn").onclick=()=>{compact=!compact;localStorage.setItem("adminHelperCompact",compact?"1":"0");$("#app").classList.toggle("compact",compact);toast(compact?"Компактний режим":"Звичайний режим")};
+themeIndex=((themeIndex%themes.length)+themes.length)%themes.length;
+setTheme();$("#app").classList.toggle("compact",compact);render();
+})();
+</script>
+</body></html>
